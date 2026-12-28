@@ -1,0 +1,11 @@
+{
+  "name": "readme-badge-studio",
+  "version": "1.0.0",
+  "description": "Visual GitHub README Badge & Shield Builder.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "author": "sandrosyahmed",
+  "license": "MIT"
+}
