@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>README Badge Studio</title>
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: #0d1117;
+        color: #e6edf3;
+      }
+      .wrap { max-width: 900px; margin: 0 auto; padding: 36px 20px; }
+      h1 { margin: 0; font-size: 28px; }
+      p.sub { color: #8b949e; margin: 6px 0 24px; font-size: 14px; }
+      .card { background: #161b22; border: 1px solid #21262d; border-radius: 12px; padding: 20px; margin-bottom: 18px; }
+      .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+      label { display: block; font-size: 12px; color: #8b949e; margin-bottom: 6px; }
+      input, select {
+        width: 100%; background: #0d1117; color: #e6edf3;
+        border: 1px solid #30363d; border-radius: 8px; padding: 9px 11px; font-size: 13px;
+      }
+      .preview { display: flex; align-items: center; justify-content: center; min-height: 76px; background: #0d1117; border-radius: 10px; border: 1px dashed #30363d; }
+      .snippet { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
+      code {
+        flex: 1; background: #0d1117; border: 1px solid #21262d; border-radius: 8px;
+        padding: 10px 12px; font-size: 12px; overflow-x: auto; white-space: nowrap;
+      }
+      button {
+        background: #238636; color: #fff; border: 1px solid #2ea043;
+        border-radius: 8px; padding: 9px 14px; font-size: 12px; font-weight: 600; cursor: pointer;
+      }
+      button:hover { background: #2ea043; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>README Badge Studio</h1>
+      <p class="sub">Design custom Shields.io badges for your GitHub repositories and copy Markdown or HTML in one click.</p>
+
+      <div class="card">
+        <div class="fields">
+          <div><label for="label">Label</label><input id="label" value="GitHub" /></div>
+          <div><label for="message">Message</label><input id="message" value="Open Source" /></div>
+          <div><label for="color">Color (hex or name)</label><input id="color" value="2ea043" /></div>
+          <div>
+            <label for="style">Style</label>
+            <select id="style">
+              <option value="flat-square">flat-square</option>
+              <option value="flat">flat</option>
+              <option value="for-the-badge">for-the-badge</option>
+              <option value="plastic">plastic</option>
+            </select>
+          </div>
+          <div><label for="logo">Logo (Simple Icons slug)</label><input id="logo" value="github" /></div>
+          <div><label for="linkUrl">Link URL (optional)</label><input id="linkUrl" value="https://github.com/sandrosyahmed" /></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <label>Live Preview</label>
+        <div class="preview"><img id="previewImg" alt="Badge preview" /></div>
+
+        <label style="margin-top: 16px;">Markdown</label>
+        <div class="snippet">
+          <code id="mdOut"></code>
+          <button id="copyMd">Copy MD</button>
+        </div>
+
+        <label style="margin-top: 14px;">HTML</label>
+        <div class="snippet">
+          <code id="htmlOut"></code>
+          <button id="copyHtml">Copy HTML</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module">
+      import { buildShieldUrl, buildMarkdownSnippet, buildHtmlSnippet } from "./src/badge-builder.mjs";
+      const ids = ["label", "message", "color", "style", "logo", "linkUrl"];
+      const els = Object.fromEntries(ids.map((id) => [id, document.getElementById(id)]));
+      const previewImg = document.getElementById("previewImg");
+      const mdOut = document.getElementById("mdOut");
+      const htmlOut = document.getElementById("htmlOut");
+
+      function update() {
+        const opts = Object.fromEntries(ids.map((id) => [id, els[id].value]));
+        previewImg.src = buildShieldUrl(opts);
+        mdOut.textContent = buildMarkdownSnippet(opts);
+        htmlOut.textContent = buildHtmlSnippet(opts);
+      }
+
+      for (const el of Object.values(els)) el.addEventListener("input", update);
+      document.getElementById("copyMd").addEventListener("click", async (e) => {
+        await navigator.clipboard.writeText(mdOut.textContent);
+        e.target.textContent = "Copied!";
+        setTimeout(() => (e.target.textContent = "Copy MD"), 1400);
+      });
+      document.getElementById("copyHtml").addEventListener("click", async (e) => {
+        await navigator.clipboard.writeText(htmlOut.textContent);
+        e.target.textContent = "Copied!";
+        setTimeout(() => (e.target.textContent = "Copy HTML"), 1400);
+      });
+      update();
+    </script>
+  </body>
+</html>
